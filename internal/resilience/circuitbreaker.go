@@ -142,13 +142,6 @@ func (cb *CircuitBreaker) ReportResult(ok bool) {
 	}
 }
 
-// State 当前状态（观测）。
-func (cb *CircuitBreaker) State() cbState {
-	cb.mu.Lock()
-	defer cb.mu.Unlock()
-	return cb.state
-}
-
 func (cb *CircuitBreaker) setStateLocked(s cbState) {
 	cb.state = s
 	circuitState.WithLabelValues(cb.name).Set(float64(s))

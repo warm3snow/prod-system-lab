@@ -19,7 +19,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
 	"sync/atomic"
@@ -187,14 +186,6 @@ func (c *Client) GetExtra(ctx context.Context, sku string) (map[string]any, erro
 	return out.Extra, nil
 }
 
-// State 熔断器状态（观测用；无熔断时返回 closed）。
-func (c *Client) State() cbState {
-	if c.cb == nil {
-		return StateClosed
-	}
-	return c.cb.State()
-}
-
 func (c *Client) record(result string) {
 	depRequestsTotal.WithLabelValues(c.name, result).Inc()
 }
@@ -203,6 +194,3 @@ func isTimeoutErr(err error) bool {
 	var ne net.Error
 	return errors.As(err, &ne) && ne.Timeout()
 }
-
-// String 实现 fmt.Stringer（调试用）。
-func (c *Client) String() string { return fmt.Sprintf("dep-client(%s)", c.name) }

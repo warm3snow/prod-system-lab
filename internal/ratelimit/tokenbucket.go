@@ -76,6 +76,3 @@ func (b *TokenBucket) Allow() bool {
 	requestsTotal.WithLabelValues("limited").Inc()
 	return false
 }
-
-// Rate 返回限流速率（观察用）。
-func (b *TokenBucket) Rate() float64 { return b.rate }

@@ -49,7 +49,6 @@ var (
 	})
 )
 
-func RecordRelaySent()           { relaySentTotal.Inc() }
 func RecordRelaySentBatch(n int) { relaySentTotal.Add(float64(n)) }
 func RecordRelayFailed()         { relayFailedTotal.Inc() }
 func RecordRelayBatchFailed()    { relayBatchFailedTotal.Inc() }

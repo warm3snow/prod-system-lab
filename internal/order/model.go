@@ -71,9 +71,6 @@ type PlaceOrderResult struct {
 	Replayed bool // 幂等重放返回既有结果
 }
 
-// Stock 查询库存。
-func (inv Inventory) StockFor() int { return inv.Stock }
-
 // TryPlaceOrder 尝试下单：扣库存、建订单、记录幂等，视为一个原子业务步骤。
 //
 // 规则（EXP-01 冻结）：

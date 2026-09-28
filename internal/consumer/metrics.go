@@ -33,7 +33,6 @@ var (
 	})
 )
 
-func RecordProcessed(result string) { processedTotal.WithLabelValues(result).Inc() }
 func RecordProcessedN(result string, n int) {
 	processedTotal.WithLabelValues(result).Add(float64(n))
 }

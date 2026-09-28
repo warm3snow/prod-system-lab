@@ -54,13 +54,7 @@ func (b *Backpressure) Run(ctx context.Context, interval time.Duration) {
 	}
 }
 
-// Enabled 反压是否启用。
-func (b *Backpressure) Enabled() bool { return b.limit > 0 }
-
-// OverLimit 当前积压是否超过水位。未启用时永远 false。
+// OverLimit 当前积压是否超过水位。未启用（limit <= 0）时永远 false。
 func (b *Backpressure) OverLimit() bool {
 	return b.limit > 0 && b.pending.Load() >= b.limit
 }
-
-// Pending 当前采样的积压数（观察用）。
-func (b *Backpressure) Pending() int64 { return b.pending.Load() }
