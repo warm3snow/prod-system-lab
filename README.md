@@ -17,6 +17,7 @@ tests/load/              k6 压测脚本
 tests/chaos/             故障注入脚本
 docs/                    设计、实验报告、ADR 与复盘
 docs/roadmap.md          19 个核心实验主线文档
+docs/design/architecture.md  毕业版系统架构文档（HA 模拟档实测 + HA 实证档参考设计）
 ```
 
 ## 约定
