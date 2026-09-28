@@ -86,7 +86,7 @@ flowchart TB
 ```mermaid
 flowchart TB
     U["客户端 / k6（推荐集群外经 LB 施压）"]
-    LB["LoadBalancer Service（云 LB / MetalLB VIP）<br/>入口不再单点"]
+    LB["LoadBalancer Service（声明式入口）<br/>实体 LB 在集群外/节点层（云 LB / MetalLB / ServiceLB）"]
 
     subgraph CP["控制面节点（k3s server · 非本轮故障目标；控制面 HA 属选做边界）"]
         PROM["Prometheus + Grafana + Alertmanager<br/>单副本边界不变 · emptyDir 改 PVC"]
@@ -173,7 +173,7 @@ backup.sh / restore.sh 备份恢复机制（仅改目标路径参数）。
 | `ha/kafka-kraft.yaml` | Parallel + publishNotReadyAddresses | + 同款亲和性 patch | ADR-036 不变 |
 | mysql-router 镜像 | amd64 经 qemu（~8× CPU 放大 = 600rps 缩尺根因） | 原生架构镜像（amd64 云节点，或自建 arm64 镜像） | EXP-16 记录的性能单点 |
 | `base/all.yaml` order-api | replicas 2、spread 声明 ScheduleAnyway | **replicas 3 + PDB minAvailable 2** + spread 改 DoNotSchedule | EXP-14 冻结形态回归 |
-| 入口 | k6 集群内直连 ClusterIP（数据面单点，已声明） | Service `type: LoadBalancer`（云 LB / MetalLB） | 入口单点消除 |
+| 入口 | k6 集群内直连 ClusterIP（数据面单点，已声明） | Service `type: LoadBalancer`（实现见 §2.2.3 注） | 云 LB：入口单点消除；MetalLB L2：降级为「VIP 单节点持有 + 故障转移」 |
 | 备份目标 | 宿主机目录（卷故障域外） | 第 4 台机器 / NAS / 对象存储（3 个故障域外） | 脚本仅改路径 |
 | 监控存储 | emptyDir | PVC（仍单副本） | 节点级丢历史仍是声明边界 |
 
@@ -201,12 +201,20 @@ apiVersion: v1
 kind: Service
 metadata: { name: order-api-lb }
 spec:
-  type: LoadBalancer        # 云 LB；自建集群用 MetalLB 分配 VIP
+  type: LoadBalancer        # 仅声明；实体 LB 不由 k8s 提供（见下方注）
   selector: { app: order-api }
   ports: [ { port: 8080, targetPort: 8080 } ]
 
 # 4) MySQL ConfigMap：max_connections: 200   # 连接预算 95 ≤ 200×60%=120 ✓
 ```
+
+> **注：`type: LoadBalancer` 只是声明，实体 LB 在集群外/节点层**。云上由 CCM 供应
+> 真实 LB（后端 = 各节点 nodePort，LB 自身 HA）；裸金属需自备实现，二选一：
+> MetalLB（controller/speaker 只做 VIP 分配与宣告，**不做代理**，转发仍走节点
+> kube-proxy/IPVS；L2 模式同一时刻单一节点持有 VIP = 故障转移而非并行入口，
+> 真多入口需 BGP+ECMP）或 k3s 自带 ServiceLB（以各节点 IP 为外部地址，无 VIP；
+> 启用 MetalLB 需 `--disable servicelb`，两者互斥）。**k6 集群外施压的前提是
+> k6 所在网络可达该入口**——裸金属档需与 VIP 同网段/可路由，列入部署前验证项。
 
 #### 2.2.4 部署 Runbook（增量步骤，流程复用 EXP-16/17 手册）
 
