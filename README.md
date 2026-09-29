@@ -19,6 +19,7 @@ docs/                    设计、实验报告、ADR 与复盘
 docs/roadmap.md          19 个核心实验主线文档
 docs/design/architecture.md  毕业版系统架构文档（HA 模拟档实测 + HA 实证档参考设计）
 docs/design/distributed-transactions.md  分布式事务主流方案对比：Outbox / 事务消息 / Saga / 对账
+docs/design/microservices.md  主流微服务架构最佳实践：拆分/通信/弹性/治理/网格能力边界/注册配置对接 + 参考架构图 + 迁移地图
 ```
 
 ## 约定
