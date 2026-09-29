@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/warm3snow/build-prod-system/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/event"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

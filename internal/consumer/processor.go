@@ -18,9 +18,9 @@ import (
 	"time"
 
 	kafkago "github.com/segmentio/kafka-go"
-	"github.com/warm3snow/build-prod-system/internal/event"
-	"github.com/warm3snow/build-prod-system/internal/mq/kafka"
-	"github.com/warm3snow/build-prod-system/internal/store/mysql"
+	"github.com/warm3snow/prod-system-lab/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/mq/kafka"
+	"github.com/warm3snow/prod-system-lab/internal/store/mysql"
 )
 
 // Config 消费者运行参数。

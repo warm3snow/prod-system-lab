@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/warm3snow/build-prod-system/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/event"
 )
 
 // TestOutboxWrittenWithOrder 下单事务提交 == 事件提交；重放不产生新事件。

@@ -25,7 +25,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/warm3snow/build-prod-system/internal/ratelimit"
+	"github.com/warm3snow/prod-system-lab/internal/ratelimit"
 )
 
 // Admission 准入控制配置。RateLimiter 为 nil 或 MaxInflight <= 0 时对应防线关闭

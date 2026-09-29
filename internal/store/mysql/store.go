@@ -10,8 +10,8 @@ import (
 	"time"
 
 	sqldriver "github.com/go-sql-driver/mysql"
-	"github.com/warm3snow/build-prod-system/internal/event"
-	"github.com/warm3snow/build-prod-system/internal/order"
+	"github.com/warm3snow/prod-system-lab/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/order"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

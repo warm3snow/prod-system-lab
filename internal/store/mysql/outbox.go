@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/warm3snow/build-prod-system/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/event"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

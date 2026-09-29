@@ -1,4 +1,4 @@
-module github.com/warm3snow/build-prod-system
+module github.com/warm3snow/prod-system-lab
 
 go 1.25.0
 

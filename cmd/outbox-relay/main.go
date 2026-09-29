@@ -19,11 +19,11 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/warm3snow/build-prod-system/internal/config"
-	"github.com/warm3snow/build-prod-system/internal/mq/kafka"
-	"github.com/warm3snow/build-prod-system/internal/observability"
-	"github.com/warm3snow/build-prod-system/internal/relay"
-	"github.com/warm3snow/build-prod-system/internal/store/mysql"
+	"github.com/warm3snow/prod-system-lab/internal/config"
+	"github.com/warm3snow/prod-system-lab/internal/mq/kafka"
+	"github.com/warm3snow/prod-system-lab/internal/observability"
+	"github.com/warm3snow/prod-system-lab/internal/relay"
+	"github.com/warm3snow/prod-system-lab/internal/store/mysql"
 )
 
 func main() {

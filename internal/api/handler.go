@@ -15,10 +15,10 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/warm3snow/build-prod-system/internal/cache"
-	"github.com/warm3snow/build-prod-system/internal/event"
-	"github.com/warm3snow/build-prod-system/internal/resilience"
-	"github.com/warm3snow/build-prod-system/internal/store/mysql"
+	"github.com/warm3snow/prod-system-lab/internal/cache"
+	"github.com/warm3snow/prod-system-lab/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/resilience"
+	"github.com/warm3snow/prod-system-lab/internal/store/mysql"
 )
 
 type Store interface {

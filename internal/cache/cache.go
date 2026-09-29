@@ -33,7 +33,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/sync/singleflight"
 
-	"github.com/warm3snow/build-prod-system/internal/store/mysql"
+	"github.com/warm3snow/prod-system-lab/internal/store/mysql"
 )
 
 // 键前缀：负缓存使用独立键，与正缓存分离，避免"值缺失"与"负缓存"的解析歧义。

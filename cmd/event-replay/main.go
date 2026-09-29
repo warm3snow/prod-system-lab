@@ -19,8 +19,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/warm3snow/build-prod-system/internal/event"
-	"github.com/warm3snow/build-prod-system/internal/store/mysql"
+	"github.com/warm3snow/prod-system-lab/internal/event"
+	"github.com/warm3snow/prod-system-lab/internal/store/mysql"
 )
 
 func main() {
