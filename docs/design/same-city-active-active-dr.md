@@ -86,7 +86,7 @@ flowchart TB
 
 要点：
 
-- **应用层**：每 AZ 完整一组入口 + 应用副本（`topologySpreadConstraints` 保证按 zone 分散，实际副本数按容量预算）。
+- **应用层**：每 AZ 完整一组入口 + 应用副本（`topologySpreadConstraints` 按 zone 均匀分散，软约束：稳态 2/2/2，AZ 故障时可集中到剩余 AZ 保容量；实际副本数按容量预算，见 5.2）。
 - **数据层**：MySQL MGR 3 成员跨 3 AZ（多数派在任意 2 个 AZ 即可选主）；Kafka 3 节点跨 3 AZ；Redis 主从跨 AZ + 哨兵 3 实例跨 3 AZ。
 - **异地**：MySQL 异步复制（ClusterSet）、Kafka MM2 异步镜像、对象存储跨地域复制，三路异步同步共同决定 RPO。DR 集群应用**温备常驻**（部署但不接流量，降低 RTO）。
 - **备份**：XtraBackup 全量 + binlog 归档与 Velero 备份均落在对象存储，靠对象存储跨地域复制保证"备份位于目标故障域之外"（EXP-18 前置条件）。
@@ -165,11 +165,15 @@ metadata:
 spec:
   replicas: 6
   template:
+    metadata:
+      labels: { app: order-api }        # 必须与下面 labelSelector 一致，否则"统计不到自己"
     spec:
       topologySpreadConstraints:
+        # 软约束：稳态按 zone 尽量均匀（6 副本 / 3 AZ → 2/2/2）；
+        # AZ 失效时允许集中到剩余 AZ，优先保容量而不是保对称性。
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
+          whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels: { app: order-api }
 ---
@@ -182,6 +186,19 @@ spec:
   selector:
     matchLabels: { app: order-api }
 ```
+
+**为什么 zone 级用软约束（`ScheduleAnyway`）而不是 `DoNotSchedule`**：
+
+- `maxSkew` 是相对**全局最小值**计算的，空 zone 仍然算一个域、计 0（K8s 文档：global minimum = eligible domain 中匹配 Pod 数的最小值，默认为 0；且 `nodeTaintsPolicy` 为 null 时等价于 `Ignore`，即 NotReady 节点照旧计入）。
+- 于是整 AZ 故障后：故障 zone 的 Pod 被驱逐、但 Node 对象仍在 → 该域计 0 → 往剩余 AZ 补副本会让 skew 变成 3（甚至 4）> 1 → `DoNotSchedule` 直接把新副本卡在 **Pending**。也就是**在最缺容量的时候补不回来**，6.1 步骤 3 的"剩余容量是否满足 SLO"无法自动兜底，只能人肉改约束或删 Pod，RTO 被拉长。
+- 同样的死锁也出现在**计划内**场景：排空/轮转某个 AZ 的节点时。叠加 PDB `minAvailable: 4`（剩 4 个副本时不允许任何自愿中断），排水会彻底卡住。
+- 稳态的 2/2/2 不需要硬约束来保证：调度打分会强烈偏好 Pod 数最少的域（K8s 内建默认约束在 zone 级本身就是 `ScheduleAnyway`）。
+- 硬约束留给"必须严格分散、且失败后不指望跨 AZ 重调度"的有状态成员——如 MySQL MGR 成员（卷绑定本 AZ），见 `docs/design/architecture.md` 中 `mysql-ic` 的 `DoNotSchedule`。
+
+**其他注意**：
+
+- `topologySpreadConstraints` 只对**新 Pod 调度**生效，不会重新平衡已有 Pod；缩容或节点移除造成的长期倾斜用 Descheduler 处理。
+- PDB `minAvailable: 4` / 6 副本意味着稳态最多同时中断 2 个；AZ 故障后只剩 4 个副本时自愿中断全部被拒（这是想要的：降级期间不做排水）。
 
 - 存储：PV 的 CSI 卷天然绑定单 AZ（课程 MySQL/Kafka 用 emptyDir/local-path 时无法跨 AZ 迁移，需记录在故障域清单）。云环境用云盘时，**每个数据组件成员使用本 AZ 云盘**，成员级冗余由 MGR/KRaft 提供，不依赖跨 AZ 卷。
 - DR 集群：独立集群 + 同一份 Helm 模板（overlay 覆盖地址与副本数），由 GitOps/脚本保持配置一致；应用常驻温备。
